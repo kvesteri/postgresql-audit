@@ -56,3 +56,11 @@ order_by_type     = false
 filterwarnings = [
     'error:.*:DeprecationWarning:postgresql_audit',
 ]
+
+[tool.mypy]
+files  = ["postgresql_audit"]
+strict = true
+
+[[tool.mypy.overrides]]
+module                 = ["flask_login", "sqlalchemy_utils"]
+ignore_missing_imports = true

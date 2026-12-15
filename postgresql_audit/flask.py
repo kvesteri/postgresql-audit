@@ -1,5 +1,9 @@
+from __future__ import annotations
+
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from copy import copy
+from typing import Any
 
 from flask import g, request
 
@@ -9,7 +13,7 @@ from .base import VersioningManager as BaseVersioningManager
 class VersioningManager(BaseVersioningManager):
     _actor_cls = 'User'
 
-    def get_transaction_values(self):
+    def get_transaction_values(self) -> dict[str, Any]:
         values = copy(self.values)
         if g and hasattr(g, 'activity_values'):
             values.update(g.activity_values)
@@ -26,28 +30,30 @@ class VersioningManager(BaseVersioningManager):
         return values
 
     @property
-    def default_actor_id(self):
+    def default_actor_id(self) -> Any:
         from flask_login import current_user
 
         try:
             return current_user.id
         except AttributeError:
-            return
+            return None
 
     @property
-    def default_client_addr(self):
+    def default_client_addr(self) -> str | None:
         # Return None if we are outside of request context.
         return (request and request.remote_addr) or None
 
 
-def merge_dicts(a, b):
+def merge_dicts(
+    a: dict[str, Any], b: Mapping[str, Any]
+) -> dict[str, Any]:
     c = copy(a)
     c.update(b)
     return c
 
 
 @contextmanager
-def activity_values(**values):
+def activity_values(**values: Any) -> Iterator[None]:
     if not g:
         yield  # Needed for contextmanager
         return
