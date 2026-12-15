@@ -6,7 +6,7 @@ from postgresql_audit import (
     alter_column,
     change_column_name,
     remove_column,
-    rename_table
+    rename_table,
 )
 
 from .utils import last_activity
