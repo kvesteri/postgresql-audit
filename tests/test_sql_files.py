@@ -1,5 +1,4 @@
 import pytest
-
 from sqlalchemy import text
 
 from .utils import last_activity
