@@ -36,8 +36,9 @@ def compile_jsonb_change_key_name(
 ) -> str:
     arg1, arg2, arg3 = list(element.clauses)
     arg1.type = JSONB()
-    return 'jsonb_change_key_name({0}, {1}, {2})'.format(
-        compiler.process(arg1),
-        compiler.process(arg2),
-        compiler.process(arg3)
+    return (
+        'jsonb_change_key_name('
+        f'{compiler.process(arg1)}, '
+        f'{compiler.process(arg2)}, '
+        f'{compiler.process(arg3)})'
     )

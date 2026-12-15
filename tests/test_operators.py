@@ -1,6 +1,6 @@
 import json
-import pytest
 
+import pytest
 from sqlalchemy import text
 
 
@@ -28,7 +28,7 @@ def test_jsonb_subtract(table_creator, session, old, new, result):
         text(
             'SELECT (:new)::jsonb - (:old)::jsonb'
         ),
-        dict(old=json.dumps(old), new=json.dumps(new))
+        {'old': json.dumps(old), 'new': json.dumps(new)}
     ).scalar() == result
 
 
@@ -54,5 +54,5 @@ def test_jsonb_subtract_text_array(table_creator, session, old, new, result):
         text(
             'SELECT (:new)::jsonb - (:old)::text[]'
         ),
-        dict(old=old, new=json.dumps(new))
+        {'old': old, 'new': json.dumps(new)}
     ).scalar() == result

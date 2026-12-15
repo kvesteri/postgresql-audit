@@ -8,6 +8,7 @@ Unreleased
 
 - **BREAKING CHANGE**: Dropped support for Python 3.8 and 3.9.
 - Add type annotations and a ``py.typed`` marker, checked with ``mypy --strict``.
+- Restore the previous activity values when a block inside the Flask ``activity_values`` context manager raises an exception.
 
 
 0.18.0 (2026-04-15)
