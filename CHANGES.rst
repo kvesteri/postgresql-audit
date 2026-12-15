@@ -7,6 +7,7 @@ Unreleased
 ^^^^^^^^^^
 
 - **BREAKING CHANGE**: Dropped support for Python 3.8 and 3.9.
+- Add type annotations and a ``py.typed`` marker, checked with ``mypy --strict``.
 
 
 0.18.0 (2026-04-15)

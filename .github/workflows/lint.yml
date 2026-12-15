@@ -22,3 +22,6 @@ jobs:
 
       - name: Run linting
         run: tox -e lint
+
+      - name: Run type checking
+        run: tox -e typing

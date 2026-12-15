@@ -1,0 +1,5 @@
+flask
+flask-login
+mypy
+sqlalchemy
+sqlalchemy-utils

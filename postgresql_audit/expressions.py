@@ -1,9 +1,16 @@
+from __future__ import annotations
+
+from typing import Any
+
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.sql import expression
+from sqlalchemy.sql.compiler import SQLCompiler
 
 
-class jsonb_change_key_name(expression.FunctionElement):
+class jsonb_change_key_name(
+    expression.FunctionElement  # type: ignore[type-arg]
+):
     """
     Provides jsonb_change_key_name as a SQLAlchemy FunctionElement.
 
@@ -24,7 +31,9 @@ class jsonb_change_key_name(expression.FunctionElement):
 
 
 @compiles(jsonb_change_key_name)
-def compile_jsonb_change_key_name(element, compiler, **kw):
+def compile_jsonb_change_key_name(
+    element: jsonb_change_key_name, compiler: SQLCompiler, **kw: Any
+) -> str:
     arg1, arg2, arg3 = list(element.clauses)
     arg1.type = JSONB()
     return 'jsonb_change_key_name({0}, {1}, {2})'.format(

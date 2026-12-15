@@ -1,10 +1,15 @@
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB
 
 from .expressions import jsonb_change_key_name
 
 
-def get_activity_table(schema=None):
+def get_activity_table(schema: str | None = None) -> sa.Table:
     return sa.Table(
         'activity',
         sa.MetaData(),
@@ -17,7 +22,13 @@ def get_activity_table(schema=None):
     )
 
 
-def alter_column(conn, table, column_name, func, schema=None):
+def alter_column(
+    conn: Any,
+    table: str,
+    column_name: str,
+    func: Callable[[Any, sa.Table], Any],
+    schema: str | None = None
+) -> Any:
     """
     Run given callable against given table and given column in activity table
     jsonb data columns. This function is useful when you want to reflect type
@@ -94,12 +105,12 @@ def alter_column(conn, table, column_name, func, schema=None):
 
 
 def change_column_name(
-    conn,
-    table,
-    old_column_name,
-    new_column_name,
-    schema=None
-):
+    conn: Any,
+    table: str,
+    old_column_name: str,
+    new_column_name: str,
+    schema: str | None = None
+) -> Any:
     """
     Changes given `activity` jsonb data column key. This function is useful
     when you want to reflect column name changes to activity table.
@@ -153,7 +164,13 @@ def change_column_name(
     return conn.execute(query)
 
 
-def add_column(conn, table, column_name, default_value=None, schema=None):
+def add_column(
+    conn: Any,
+    table: str,
+    column_name: str,
+    default_value: Any = None,
+    schema: str | None = None
+) -> Any:
     """
     Adds given column to `activity` table jsonb data columns.
 
@@ -216,7 +233,9 @@ def add_column(conn, table, column_name, default_value=None, schema=None):
     return conn.execute(query)
 
 
-def remove_column(conn, table, column_name, schema=None):
+def remove_column(
+    conn: Any, table: str, column_name: str, schema: str | None = None
+) -> Any:
     """
     Removes given `activity` jsonb data column key. This function is useful
     when you are doing schema changes that require removing a column.
@@ -260,7 +279,12 @@ def remove_column(conn, table, column_name, schema=None):
     return conn.execute(query)
 
 
-def rename_table(conn, old_table_name, new_table_name, schema=None):
+def rename_table(
+    conn: Any,
+    old_table_name: str,
+    new_table_name: str,
+    schema: str | None = None
+) -> Any:
     """
     Renames given table in activity table. You should remember to call this
     function whenever you rename a versioned table.
