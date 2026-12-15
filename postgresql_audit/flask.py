@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from copy import copy
 from typing import Any
@@ -53,7 +53,7 @@ def merge_dicts(
 
 
 @contextmanager
-def activity_values(**values: Any) -> Iterator[None]:
+def activity_values(**values: Any) -> Generator[None, None, None]:
     if not g:
         yield  # Needed for contextmanager
         return
@@ -63,11 +63,13 @@ def activity_values(**values: Any) -> Iterator[None]:
     else:
         previous_value = None
     g.activity_values = values
-    yield
-    if previous_value is None:
-        del g.activity_values
-    else:
-        g.activity_values = previous_value
+    try:
+        yield
+    finally:
+        if previous_value is None:
+            del g.activity_values
+        else:
+            g.activity_values = previous_value
 
 
 versioning_manager = VersioningManager()

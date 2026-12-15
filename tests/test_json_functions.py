@@ -5,7 +5,7 @@ from postgresql_audit import jsonb_change_key_name
 
 
 @pytest.mark.usefixtures('activity_cls', 'table_creator')
-class TestJSONBChangeKeyName(object):
+class TestJSONBChangeKeyName:
     @pytest.mark.parametrize(
         ('data', 'old_key', 'new_key', 'expected'),
         (
@@ -32,15 +32,11 @@ class TestJSONBChangeKeyName(object):
     def test_raw_sql(self, session, data, old_key, new_key, expected):
         result = session.execute(
             sa.text(
-                '''SELECT jsonb_change_key_name(
+                f'''SELECT jsonb_change_key_name(
                     '{data}'::jsonb,
                     '{old_key}',
                     '{new_key}'
-                )'''.format(
-                    data=data,
-                    old_key=old_key,
-                    new_key=new_key
-                )
+                )'''
             )
         ).scalar()
         assert result == expected

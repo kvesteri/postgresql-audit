@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from datetime import datetime
 
 import pytest
@@ -45,7 +44,7 @@ def app(dns, db, login_manager, user_class, article_class):
     @application.route('/simple-flush')
     def test_simple_flush():
         article = article_class()
-        article.name = u'Some article'
+        article.name = 'Some article'
         db.session.add(article)
         db.session.commit()
         return ''
@@ -89,7 +88,7 @@ def article_class(base):
 
 
 @pytest.mark.usefixtures('versioning_manager', 'table_creator')
-class TestFlaskIntegration(object):
+class TestFlaskIntegration:
     def test_client_addr_with_proxies(
         self,
         app,
@@ -98,8 +97,8 @@ class TestFlaskIntegration(object):
         activity_cls,
         session
     ):
-        environ_base = dict(REMOTE_ADDR='')
-        proxy_headers = dict(X_FORWARDED_FOR='1.1.1.1,77.77.77.77')
+        environ_base = {'REMOTE_ADDR': ''}
+        proxy_headers = {'X_FORWARDED_FOR': '1.1.1.1,77.77.77.77'}
         with app.test_client(user=user) as client:
             client.get(
                 '/simple-flush',
@@ -148,7 +147,7 @@ class TestFlaskIntegration(object):
             }
             with activity_values(**args):
                 article = article_class()
-                article.name = u'Some article'
+                article.name = 'Some article'
                 db.session.add(article)
                 db.session.commit()
             return ''
@@ -174,7 +173,7 @@ class TestFlaskIntegration(object):
     ):
         def create_article():
             article = article_class()
-            article.name = u'Some article'
+            article.name = 'Some article'
             db.session.add(article)
             db.session.commit()
 
@@ -240,7 +239,7 @@ class TestFlaskIntegration(object):
     ):
         with activity_values(actor_id=4):
             article = article_class()
-            article.name = u'Some article'
+            article.name = 'Some article'
             db.session.add(article)
             db.session.commit()
 
