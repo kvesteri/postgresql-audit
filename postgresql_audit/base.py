@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import string
 import warnings
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from typing import Any, cast
 from weakref import WeakSet
@@ -100,10 +100,9 @@ def transaction_base(Base: Any, schema: str | None) -> Any:
             )
 
         def __repr__(self) -> str:
-            return '<{cls} id={id!r} issued_at={issued_at!r}>'.format(
-                cls=self.__class__.__name__,
-                id=self.id,
-                issued_at=self.issued_at
+            return (
+                f'<{self.__class__.__name__} id={self.id!r} '
+                f'issued_at={self.issued_at!r}>'
             )
 
     return Transaction
@@ -157,12 +156,8 @@ def activity_base(
 
         def __repr__(self) -> str:
             return (
-                '<{cls} table_name={table_name!r} '
-                'id={id!r}>'
-            ).format(
-                cls=self.__class__.__name__,
-                table_name=self.table_name,
-                id=self.id
+                f'<{self.__class__.__name__} table_name={self.table_name!r} '
+                f'id={self.id!r}>'
             )
     return ActivityBase
 
@@ -174,7 +169,7 @@ def convert_callables(values: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-class VersioningManager(object):
+class VersioningManager:
     _actor_cls: type[Any] | str | None = None
     base: Any
     transaction_cls: Any
@@ -215,7 +210,9 @@ class VersioningManager(object):
         return self.values
 
     @contextmanager
-    def disable(self, session: orm.Session | Connection) -> Iterator[None]:
+    def disable(
+        self, session: orm.Session | Connection
+    ) -> Generator[None, None, None]:
         session.execute(
             text(
                 "SET LOCAL postgresql_audit.enable_versioning = 'false'"
@@ -232,16 +229,16 @@ class VersioningManager(object):
 
     def render_tmpl(self, tmpl_name: str) -> str:
         file_contents = read_file(
-            'templates/{}'.format(tmpl_name)
+            f'templates/{tmpl_name}'
         ).replace('$$', '$$$$')
         tmpl = string.Template(file_contents)
-        context: dict[str, Any] = dict(schema_name=self.schema_name)
+        context: dict[str, Any] = {'schema_name': self.schema_name}
 
         if self.schema_name is None:
             context['schema_prefix'] = ''
             context['revoke_cmd'] = ''
         else:
-            context['schema_prefix'] = '{}.'.format(self.schema_name)
+            context['schema_prefix'] = f'{self.schema_name}.'
             context['revoke_cmd'] = (
                 'REVOKE ALL ON {schema_prefix}activity FROM public;'
             ).format(**context)
@@ -297,10 +294,9 @@ class VersioningManager(object):
             for column in exclude_columns:
                 if column not in table.c:
                     raise ImproperlyConfigured(
-                        "Could not configure versioning. Table '{}'' does "
-                        "not have a column named '{}'.".format(
-                            table.name, column
-                        )
+                        "Could not configure versioning. Table "
+                        f"'{table.name}'' does not have a column named "
+                        f"'{column}'."
                     )
             args.append(array(exclude_columns))
 
@@ -308,7 +304,7 @@ class VersioningManager(object):
         if self.schema_name is None:
             func = sa.func.audit_table
         else:
-            func = getattr(getattr(sa.func, self.schema_name), 'audit_table')
+            func = getattr(sa.func, self.schema_name).audit_table
         return sa.select(func(*args))
 
     def audit_table(
@@ -334,8 +330,8 @@ class VersioningManager(object):
 
         if not isinstance(dialect, PGDialect):
             warnings.warn(
-                '"{0}" is not a PostgreSQL dialect. No versioning data will '
-                'be saved.'.format(dialect.__class__),
+                f'"{dialect.__class__}" is not a PostgreSQL dialect. '
+                'No versioning data will be saved.',
                 RuntimeWarning
             )
             return
@@ -357,7 +353,7 @@ class VersioningManager(object):
         columns: set[sa.ColumnElement[Any]] = set()
         mapper = sa.inspect(obj.__class__)
         for key, attr in sa.inspect(obj).attrs.items():
-            if key in mapper.synonyms.keys():
+            if key in mapper.synonyms:
                 continue
             prop = getattr(obj.__class__, key).property
             if attr.history.has_changes():
@@ -375,10 +371,10 @@ class VersioningManager(object):
                 raise ClassNotVersioned(obj_or_session.__class__.__name__)
             excluded = obj_or_session.__versioned__.get('exclude', [])
             return bool(
-                set([
+                {
                     column.name
                     for column in self.modified_columns(obj_or_session)
-                ]) - set(excluded)
+                } - set(excluded)
             )
         else:
             return any(
@@ -443,13 +439,10 @@ class VersioningManager(object):
             except KeyError:
                 raise ImproperlyConfigured(
                     'Could not build relationship between Activity'
-                    ' and %s. %s was not found in declarative class '
-                    'registry. Either configure VersioningManager to '
-                    'use different actor class or disable this '
-                    'relationship by setting it to None.' % (
-                        self._actor_cls,
-                        self._actor_cls
-                    )
+                    f' and {self._actor_cls}. {self._actor_cls} was not '
+                    'found in declarative class registry. Either configure '
+                    'VersioningManager to use different actor class or '
+                    'disable this relationship by setting it to None.'
                 )
         return self._actor_cls
 

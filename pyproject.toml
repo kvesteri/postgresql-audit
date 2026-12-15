@@ -52,6 +52,20 @@ line_length       = 79
 multi_line_output = 3
 order_by_type     = false
 
+[tool.ruff]
+line-length    = 79
+target-version = "py310"
+
+[tool.ruff.lint]
+preview = true
+ignore  = [
+    # Import sorting is enforced by isort.
+    "I001",
+    # Declarative class attributes such as __table_args__ and
+    # __versioned__ are meant to be plain dicts.
+    "RUF012",
+]
+
 [tool.pytest.ini_options]
 filterwarnings = [
     'error:.*:DeprecationWarning:postgresql_audit',

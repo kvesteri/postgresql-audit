@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from datetime import datetime
 
 import pytest
@@ -11,7 +10,7 @@ from .utils import last_activity
 
 
 @pytest.mark.usefixtures('versioning_manager', 'table_creator')
-class TestActivityCreation(object):
+class TestActivityCreation:
     def test_insert(self, user, engine):
         with engine.begin() as connection:
             activity = last_activity(connection)
@@ -184,16 +183,17 @@ class TestActivityCreation(object):
         session,
         versioning_manager
     ):
-        try:
+        # Raise inside the block to check that versioning is turned back on
+        # even when the block fails.
+        def add_user_and_fail():
             with versioning_manager.disable(session):
                 user = user_class(name='Jack')
                 session.add(user)
                 session.commit()
-                raise Exception("I should brake the activity")
-        except Exception:
-            # ignore the raised exception
-            # we just what to make the activity is back
-            pass
+                raise RuntimeError("I should brake the activity")
+
+        with pytest.raises(RuntimeError):
+            add_user_and_fail()
 
         assert session.query(activity_cls).count() == 0
 
@@ -222,7 +222,7 @@ class TestActivityCreation(object):
 
 
 @pytest.mark.usefixtures('versioning_manager', 'table_creator')
-class TestColumnExclusion(object):
+class TestColumnExclusion:
     """
     Test column exclusion with polymorphic inheritance and column aliases to
     cover as many edge cases as possible.
@@ -284,7 +284,7 @@ class TestColumnExclusion(object):
 
 
 @pytest.mark.usefixtures('versioning_manager', 'table_creator')
-class TestIsModified(object):
+class TestIsModified:
     @pytest.fixture
     def article_class(self, base, user_class):
         class Article(base):
@@ -312,7 +312,7 @@ class TestIsModified(object):
 
         # Test for SA issue #3778:
         # https://bitbucket.org/zzzeek/sqlalchemy/issues/3778
-        Article.__mapper__.all_orm_descriptors
+        Article.__mapper__.all_orm_descriptors  # noqa: B018
 
         Article.author = sa.orm.relationship(
             user_class,
@@ -404,7 +404,7 @@ class TestIsModified(object):
 
 
 @pytest.mark.usefixtures('versioning_manager', 'table_creator')
-class TestActivityObject(object):
+class TestActivityObject:
     def test_activity_object(self, session, activity_cls, user_class):
         user = user_class(name='John')
         session.add(user)

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 
 import pytest
 import sqlalchemy as sa
@@ -15,7 +14,7 @@ def schema_name():
 
 
 @pytest.mark.usefixtures('versioning_manager', 'table_creator')
-class TestCustomSchemaactivityCreation(object):
+class TestCustomSchemaactivityCreation:
     def test_insert(self, user, engine, schema_name):
         with engine.begin() as connection:
             activity = last_activity(connection, schema=schema_name)

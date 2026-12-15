@@ -13,7 +13,7 @@ from .utils import last_activity
 
 
 @pytest.mark.usefixtures('activity_cls', 'table_creator')
-class TestRenameTable(object):
+class TestRenameTable:
     def test_only_updates_given_table(
         self,
         session,
@@ -37,7 +37,7 @@ class TestRenameTable(object):
 
 
 @pytest.mark.usefixtures('activity_cls', 'table_creator')
-class TestChangeColumnName(object):
+class TestChangeColumnName:
     def test_only_updates_given_table(
         self,
         session,
@@ -77,7 +77,7 @@ class TestChangeColumnName(object):
 
 
 @pytest.mark.usefixtures('activity_cls', 'table_creator')
-class TestRemoveColumn(object):
+class TestRemoveColumn:
     def test_only_updates_given_table(
         self,
         session,
@@ -116,7 +116,7 @@ class TestRemoveColumn(object):
 
 
 @pytest.mark.usefixtures('activity_cls', 'table_creator')
-class TestAddColumn(object):
+class TestAddColumn:
     def test_only_updates_given_table(
         self,
         session,
@@ -160,7 +160,7 @@ class TestAddColumn(object):
 
 
 @pytest.mark.usefixtures('activity_cls', 'table_creator')
-class TestAlterColumn(object):
+class TestAlterColumn:
     def test_only_updates_given_table(
         self,
         session,
